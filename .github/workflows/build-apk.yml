@@ -36,6 +36,11 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Install Virtual Display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -45,11 +50,10 @@ jobs:
         run: |
           PROJECT_DIR=$(dirname "$(find project -name settings.gradle.kts | head -n 1)")
           cd "$PROJECT_DIR"
-          gradle assembleDebug
+          xvfb-run -a gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FATH-APK
           path: project/**/app/build/outputs/apk/debug/*.apk
-
