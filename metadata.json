@@ -1,0 +1,6 @@
+{
+  "name": "فَتح",
+  "description": "بازی آموزشی طراحی فضاپیمای پژوهشی و کاوش فضایی با ۵۰ ماموریت در ۱۰ فصل",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">فَتح</string>
+    <string name="app_subtitle">آزمایشگاه طراحی و کاوش فضایی</string>
+    <string name="menu_new_game">بازی جدید</string>
+    <string name="menu_continue">ادامه بازی</string>
+    <string name="menu_workshop">کارگاه فضاپیما</string>
+    <string name="menu_campaign">نقشه ماموریت‌ها</string>
+    <string name="menu_settings">تنظیمات</string>
+    <string name="new_game_confirm_title">شروع بازی جدید</string>
+    <string name="new_game_confirm_message">با شروع بازی جدید، پیشرفت ذخیره شده فعلی بازنشانی می‌شود. آیا مطمئن هستید؟</string>
+    <string name="confirm">تایید</string>
+    <string name="cancel">انصراف</string>
+    <string name="back">بازگشت</string>
+    <string name="launch_mission">آغاز ماموریت</string>
+    <string name="workshop_title">کارگاه طراحی فضاپیما</string>
+    <string name="campaign_title">نقشه ماموریت‌های فضایی</string>
+    <string name="settings_title">تنظیمات آزمایشگاه</string>
+    <string name="graphics_quality">کیفیت گرافیک</string>
+    <string name="graphics_low">پایین (بهینه برای باتری)</string>
+    <string name="graphics_medium">متوسط (پیشنهادی)</string>
+    <string name="graphics_high">بالا (جزئیات کامل)</string>
+    <string name="sound_effects">جلوه‌های صوتی</string>
+    <string name="sound_volume">بلندی صدا</string>
+    <string name="reset_progress">بازنشانی پیشرفت</string>
+</resources>

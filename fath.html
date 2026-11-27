@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فَتح — آزمایشگاه طراحی و کاوش فضایی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050a17;
+      --bg-navy: #091226;
+      --surface: #101d38;
+      --panel: #17284a;
+      --border: #2b477a;
+      --cyan: #2ee6ff;
+      --gold: #ffb703;
+      --emerald: #12e3a4;
+      --coral: #ff5e7e;
+      --text: #ecf3ff;
+      --muted: #9ab0d4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at 80% 15%, #12264f 0%, var(--bg-navy) 45%, var(--bg-void) 100%);
+      color: var(--text);
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+    .screen { display: none; min-height: 100vh; padding: 16px; max-width: 780px; margin: 0 auto; }
+    .screen.active { display: flex; flex-direction: column; gap: 12px; }
+    .panel {
+      background: rgba(16, 29, 56, 0.88);
+      border: 1px solid rgba(43, 71, 122, 0.8);
+      border-radius: 18px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    h1, h2, h3, p { margin: 0; }
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 14px;
+      min-height: 46px; padding: 10px 16px; font-weight: 700; font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--cyan); color: #050a17; }
+    .btn-gold { background: var(--gold); color: #050a17; }
+    .btn-emerald { background: var(--emerald); color: #050a17; }
+    .btn-secondary {
+      background: rgba(23, 40, 74, 0.85); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(255, 94, 126, 0.18); color: var(--coral);
+      border: 1px solid rgba(255, 94, 126, 0.6);
+    }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600;
+    }
+    .title-hero {
+      font-size: 56px; font-weight: 800; text-align: center;
+      text-shadow: 0 0 28px rgba(46, 230, 255, 0.45);
+      margin-top: 12px;
+    }
+    .subtitle-hero { text-align: center; color: var(--cyan); font-size: 15px; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .chip-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; min-height: 36px; padding: 6px 12px; border-radius: 12px;
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600;
+    }
+    .chip.selected { background: rgba(46, 230, 255, 0.22); border-color: var(--cyan); color: var(--cyan); }
+    .chip.locked { opacity: 0.55; }
+    .canvas-wrap {
+      position: relative; width: 100%; height: 290px;
+      border-radius: 20px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #112349 0%, #060d1f 100%);
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .viewport-controls {
+      position: absolute; bottom: 10px; left: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .viewport-controls button {
+      width: 38px; height: 38px; min-height: 38px; padding: 0;
+      border-radius: 50%; background: rgba(16, 29, 56, 0.9);
+      color: var(--text); border: 1px solid var(--border); font-size: 16px;
+    }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 4px; text-align: center;
+    }
+    .stat-pill.ok { border-color: rgba(18, 227, 164, 0.65); }
+    .stat-pill.warn { border-color: rgba(255, 94, 126, 0.65); }
+    .stat-pill .lbl { font-size: 10px; color: var(--muted); display: block; }
+    .stat-pill .val { font-size: 13px; font-weight: 800; }
+    .part-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+    .part-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(16, 29, 56, 0.92); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+    }
+    .part-card.installed { border-color: var(--emerald); background: rgba(23, 40, 74, 0.95); }
+    .mission-card {
+      background: rgba(16, 29, 56, 0.92); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mission-card.done { border-color: rgba(18, 227, 164, 0.65); }
+    .mission-card.locked { opacity: 0.6; }
+    .stars { color: var(--gold); letter-spacing: 2px; font-size: 16px; }
+    .progress-bar { width: 100%; height: 10px; background: var(--bg-navy); border-radius: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; transition: width 0.08s linear; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 10, 23, 0.86);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--panel); border: 1px solid var(--cyan); color: var(--text);
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      display: none; z-index: 100;
+    }
+    @media (max-width: 520px) {
+      .grid-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN MENU -->
+  <section id="screen-menu" class="screen active">
+    <div class="row-between">
+      <span class="badge"><span style="color:var(--emerald)">●</span> آزمایشگاه مداری آماده است</span>
+      <span class="badge" style="color:var(--gold);border-color:rgba(255,183,3,0.5)">⚗️ <span id="menu-credits">۱۶۰</span> پژوهش</span>
+    </div>
+
+    <div style="padding: 18px 0 8px;">
+      <div style="width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle,rgba(46,230,255,0.28),#101d38);border:2px solid var(--cyan);">🛰️</div>
+      <h1 class="title-hero">فَتح</h1>
+      <p class="subtitle-hero">آزمایشگاه طراحی فضاپیمای پژوهشی و کاوش کیهانی</p>
+      <p class="muted" style="text-align:center;margin-top:6px;">۱۰ فصل  •  ۵۰ ماموریت علمی  •  کارگاه سه‌بعدی</p>
+    </div>
+
+    <div class="panel grid-2">
+      <div class="stat-pill">
+        <span class="lbl">ستاره‌های کسب‌شده</span>
+        <span class="val" style="color:var(--gold)" id="menu-stars">۰ / ۱۵۰</span>
+      </div>
+      <div class="stat-pill">
+        <span class="lbl">ماموریت‌های تکمیل‌شده</span>
+        <span class="val" style="color:var(--cyan)" id="menu-completed">۰ / ۵۰</span>
+      </div>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+      <button id="btn-continue" class="btn-primary" onclick="continueGame()">▶ ادامه بازی</button>
+      <button class="btn-gold" onclick="startNewGameConfirm()">🚀 بازی جدید</button>
+      <div class="grid-2">
+        <button class="btn-secondary" onclick="showScreen('workshop')">🔧 کارگاه فضایی</button>
+        <button class="btn-secondary" onclick="showScreen('campaign')">🗺️ نقشه فصل‌ها</button>
+      </div>
+      <button class="btn-secondary" onclick="showScreen('settings')">⚙️ تنظیمات گرافیک و صدا</button>
+    </div>
+    <p class="muted" style="text-align:center;font-size:11px;">نسخه وب HTML5 بازی فَتح • ذخیره محلی خودکار</p>
+  </section>
+
+  <!-- CAMPAIGN SCREEN -->
+  <section id="screen-campaign" class="screen">
+    <div class="row-between">
+      <div class="row">
+        <button class="btn-secondary btn-sm" onclick="showScreen('menu')">→ بازگشت</button>
+        <div>
+          <h2 style="font-size:18px;">نقشه ماموریت‌های فضایی</h2>
+          <p class="muted" id="campaign-summary">۱۰ فصل • ۵۰ ماموریت</p>
+        </div>
+      </div>
+      <span class="badge" style="color:var(--gold)">★ <span id="campaign-stars">۰</span></span>
+    </div>
+
+    <div id="chapter-tabs" class="chip-scroll"></div>
+    <div id="chapter-banner" class="panel"></div>
+    <div id="mission-list" style="display:flex;flex-direction:column;gap:10px;padding-bottom:20px;"></div>
+  </section>
+
+  <!-- WORKSHOP SCREEN -->
+  <section id="screen-workshop" class="screen">
+    <div class="row-between">
+      <div class="row">
+        <button class="btn-secondary btn-sm" onclick="showScreen('campaign')">→ فصل‌ها</button>
+        <div>
+          <h2 style="font-size:16px;" id="workshop-craft-name">کاوشگر فتح-۱</h2>
+          <p class="muted" id="workshop-mission-subtitle">ماموریت ۱</p>
+        </div>
+      </div>
+      <div class="row">
+        <span class="badge" style="color:var(--gold)">⚗️ <span id="workshop-credits">۱۶۰</span></span>
+        <button class="btn-secondary btn-sm" onclick="openChecklist()">📋 شرایط</button>
+      </div>
+    </div>
+
+    <div id="workshop-stats" class="grid-6"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="workshop-canvas"></canvas>
+      <div style="position:absolute;top:10px;right:10px;font-size:11px;background:rgba(5,10,23,0.72);padding:4px 9px;border-radius:8px;color:var(--muted);">
+        چرخش با لمس/ماوس • بزرگ‌نمایی
+      </div>
+      <button class="btn-gold btn-sm" style="position:absolute;top:10px;left:10px;" onclick="applyAutoFit()">✨ چیدمان هوشمند</button>
+      <div id="slot-banner" style="position:absolute;bottom:10px;right:10px;font-size:12px;background:rgba(16,29,56,0.9);border:1px solid var(--cyan);padding:5px 10px;border-radius:10px;"></div>
+      <div class="viewport-controls">
+        <button onclick="adjustZoom(0.16)" title="بزرگ‌نمایی">+</button>
+        <button onclick="adjustZoom(-0.16)" title="کوچک‌نمایی">−</button>
+        <button id="btn-autorotate" onclick="toggleAutoRotate()" title="چرخش خودکار">⟳</button>
+        <button onclick="resetCamera()" title="بازنشانی زاویه">⌖</button>
+      </div>
+    </div>
+
+    <div id="slot-chips" class="chip-scroll"></div>
+    <div id="category-chips" class="chip-scroll"></div>
+    <div id="parts-list" class="part-list"></div>
+
+    <div class="panel row-between">
+      <div>
+        <div id="readiness-title" style="font-weight:700;font-size:14px;color:var(--emerald)">آماده پرتاب</div>
+        <div id="readiness-advice" class="muted" style="font-size:12px;"></div>
+      </div>
+      <button id="btn-launch-sim" class="btn-emerald" onclick="startSimulation()">🚀 آغاز ماموریت</button>
+    </div>
+  </section>
+
+  <!-- SIMULATION SCREEN -->
+  <section id="screen-sim" class="screen">
+    <div class="row-between">
+      <div class="row">
+        <button class="btn-secondary btn-sm" onclick="stopSimulationToWorkshop()">→ کارگاه</button>
+        <div>
+          <h2 style="font-size:16px;" id="sim-title">ماموریت ۱</h2>
+          <p class="muted" id="sim-target">مدار زمین</p>
+        </div>
+      </div>
+      <span class="badge" style="color:var(--cyan)">داده علمی: <span id="sim-ops">۴۶</span>٪</span>
+    </div>
+
+    <div class="panel">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span id="sim-phase" style="font-size:13px;font-weight:700;">مرحله ۱: استقرار مداری</span>
+        <span id="sim-percent" style="color:var(--gold);font-weight:800;">۰٪</span>
+      </div>
+      <div class="progress-bar"><div id="sim-progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="canvas-wrap" style="height:340px;">
+      <canvas id="sim-canvas"></canvas>
+      <div style="position:absolute;top:10px;left:10px;background:rgba(16,29,56,0.88);padding:5px 10px;border-radius:10px;font-size:12px;color:var(--gold);font-weight:700;">
+        نقاط علمی: <span id="sim-nodes-count">۰</span> از ۵
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <button id="btn-scan" class="btn-primary" onclick="triggerSpectralScan()">📡 اسکن طیفی (+علمی)</button>
+      <button id="btn-align" class="btn-emerald" onclick="triggerAlignDish()">🛰️ تنظیم آنتن (+سیگنال)</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS SCREEN -->
+  <section id="screen-settings" class="screen">
+    <div class="row">
+      <button class="btn-secondary btn-sm" onclick="showScreen('menu')">→ بازگشت</button>
+      <div>
+        <h2 style="font-size:18px;">تنظیمات آزمایشگاه</h2>
+        <p class="muted">بهینه‌سازی گرافیک، باتری و جلوه‌های صوتی</p>
+      </div>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;gap:8px;">
+      <h3 style="font-size:15px;color:var(--cyan);">کیفیت گرافیک</h3>
+      <p class="muted">حالت «متوسط» بهترین تعادل میان روانی و مصرف باتری را دارد.</p>
+      <button id="gfx-LOW" class="btn-secondary" onclick="setQuality('LOW')">پایین — بهینه برای مصرف کم باتری</button>
+      <button id="gfx-MEDIUM" class="btn-secondary" onclick="setQuality('MEDIUM')">متوسط — پیشنهادی برای گوشی‌های میان‌رده</button>
+      <button id="gfx-HIGH" class="btn-secondary" onclick="setQuality('HIGH')">بالا — جزئیات و نورپردازی کامل</button>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="row-between">
+        <h3 style="font-size:15px;color:var(--gold);">جلوه‌های صوتی</h3>
+        <button id="btn-sound-toggle" class="btn-primary btn-sm" onclick="toggleSound()">فعال</button>
+      </div>
+      <div class="row-between">
+        <span class="muted">بلندی صدا</span>
+        <span id="vol-label" style="color:var(--cyan);font-weight:700;">۷۵٪</span>
+      </div>
+      <input id="vol-slider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" style="width:100%;" />
+      <button class="btn-secondary" onclick="playTone(880, 0.12)">🔊 آزمایش صدای سامانه</button>
+    </div>
+
+    <div class="panel" style="border-color:rgba(255,94,126,0.45);">
+      <h3 style="font-size:15px;margin-bottom:6px;">حافظه محلی</h3>
+      <p class="muted" style="margin-bottom:10px;">تمام طرح‌ها، ستاره‌ها و ۵۰ ماموریت در مرورگر شما ذخیره می‌شوند.</p>
+      <button class="btn-danger" style="width:100%;" onclick="startNewGameConfirm()">↺ بازنشانی کل پیشرفت بازی</button>
+    </div>
+  </section>
+
+  <!-- RESULT / CHECKLIST MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div id="modal-content" class="panel" style="max-width:480px;width:100%;max-height:85vh;overflow-y:auto;"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const PERSIAN_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const faNum = n => String(n).replace(/\d/g, d => PERSIAN_DIGITS[d]);
+
+const SLOTS = [
+  { id:'CORE', name:'بدنه اصلی', short:'بدنه', x:0, y:0, z:0 },
+  { id:'NOSE', name:'بخش جلویی', short:'دماغه', x:0, y:-1.25, z:0 },
+  { id:'TAIL', name:'بخش انتهایی', short:'انتها', x:0, y:1.3, z:0 },
+  { id:'LEFT_WING', name:'بال چپ', short:'بال چپ', x:-1.55, y:0, z:0 },
+  { id:'RIGHT_WING', name:'بال راست', short:'بال راست', x:1.55, y:0, z:0 },
+  { id:'TOP_DORSAL', name:'عرشه بالایی', short:'بالا', x:0, y:-0.1, z:1.05 },
+  { id:'BOTTOM_VENTRAL', name:'عرشه پایینی', short:'پایین', x:0, y:0.1, z:-1.05 },
+  { id:'SIDE_PORT', name:'پهلو چپ', short:'پهلو چپ', x:-0.92, y:-0.45, z:0.5 },
+  { id:'SIDE_STARBOARD', name:'پهلو راست', short:'پهلو راست', x:0.92, y:-0.45, z:0.5 }
+];
+
+const CATEGORIES = [
+  { id:'ALL', name:'همه دسته‌ها' },
+  { id:'STRUCTURAL', name:'سازه‌ای' },
+  { id:'POWER_PROPULSION', name:'انرژی و رانش' },
+  { id:'SCIENTIFIC', name:'ابزار علمی' },
+  { id:'SENSORS_COMMS', name:'حسگر و مخابرات' },
+  { id:'DECORATIVE', name:'تزئینی و هویتی' }
+];
+
+const PARTS = [
+  { id:'core_alu_bus', name:'بدنه آلومینیومی کاوشگر', cat:'STRUCTURAL', slots:['CORE'], mass:140, power:15, comms:10, sci:5, stab:25, therm:15, cost:0, color:'#d2dbe8', accent:'#3fa9f5', shape:'bus' },
+  { id:'core_ti_chassis', name:'شاسی تیتانیومی مداری', cat:'STRUCTURAL', slots:['CORE'], mass:190, power:25, comms:18, sci:12, stab:45, therm:35, cost:180, color:'#8fa3bf', accent:'#ffb703', shape:'bus' },
+  { id:'struct_thermal_shield', name:'سپر حرارتی سرامیکی', cat:'STRUCTURAL', slots:['NOSE','BOTTOM_VENTRAL'], mass:75, power:0, comms:0, sci:5, stab:20, therm:55, cost:0, color:'#3b4354', accent:'#ff8c42', shape:'cone' },
+  { id:'struct_gyro_wheel', name:'چرخ واکنش ژیروسکوپی', cat:'STRUCTURAL', slots:['TAIL','BOTTOM_VENTRAL'], mass:55, power:-10, comms:5, sci:5, stab:42, therm:10, cost:0, color:'#b8c4d9', accent:'#2ee6ff', shape:'box' },
+  { id:'power_solar_std', name:'پنل خورشیدی استاندارد', cat:'POWER_PROPULSION', slots:['LEFT_WING','RIGHT_WING'], mass:45, power:45, comms:0, sci:0, stab:8, therm:5, cost:0, color:'#1a4b8c', accent:'#4cc9f0', shape:'wing' },
+  { id:'power_solar_adv', name:'آرایه خورشیدی پیشرفته', cat:'POWER_PROPULSION', slots:['LEFT_WING','RIGHT_WING'], mass:68, power:82, comms:5, sci:4, stab:12, therm:15, cost:160, color:'#213c7a', accent:'#ffb703', shape:'wing_adv' },
+  { id:'power_ion_thruster', name:'رانشگر یونی پژوهشی', cat:'POWER_PROPULSION', slots:['TAIL'], mass:80, power:-22, comms:0, sci:12, stab:38, therm:15, cost:0, color:'#5a6b8c', accent:'#2ee6ff', shape:'thruster' },
+  { id:'power_lithium_pack', name:'باتری لیتیوم-فضایی', cat:'POWER_PROPULSION', slots:['SIDE_PORT','SIDE_STARBOARD'], mass:42, power:38, comms:0, sci:0, stab:10, therm:15, cost:0, color:'#283e61', accent:'#12e3a4', shape:'box' },
+  { id:'sci_spectrometer', name:'طیف‌سنج نوری', cat:'SCIENTIFIC', slots:['NOSE','BOTTOM_VENTRAL'], mass:50, power:-18, comms:5, sci:44, stab:5, therm:5, cost:0, color:'#c5d2e8', accent:'#8b7bff', shape:'box' },
+  { id:'sci_uv_telescope', name:'تلسکوپ فضایی فرابنفش', cat:'SCIENTIFIC', slots:['TOP_DORSAL','NOSE'], mass:78, power:-26, comms:8, sci:68, stab:4, therm:10, cost:200, color:'#e2e8f5', accent:'#2ee6ff', shape:'cone' },
+  { id:'sci_dust_collector', name:'نمونه‌بردار غبار کیهانی', cat:'SCIENTIFIC', slots:['BOTTOM_VENTRAL','NOSE'], mass:44, power:-14, comms:0, sci:38, stab:8, therm:10, cost:0, color:'#9ab8d9', accent:'#12e3a4', shape:'box' },
+  { id:'core_bio_lab', name:'آزمایشگاه میکروگرانش', cat:'SCIENTIFIC', slots:['CORE'], mass:210, power:10, comms:15, sci:52, stab:32, therm:28, cost:260, color:'#e6eef8', accent:'#12e3a4', shape:'bus' },
+  { id:'comms_high_gain_dish', name:'آنتن بشقابی فرکانس بالا', cat:'SENSORS_COMMS', slots:['TOP_DORSAL','NOSE'], mass:48, power:-16, comms:52, sci:10, stab:6, therm:5, cost:0, color:'#ebf2fc', accent:'#ffb703', shape:'dish' },
+  { id:'sensor_magnetometer', name:'مغناطیس‌سنج سه‌محوره', cat:'SENSORS_COMMS', slots:['SIDE_PORT','SIDE_STARBOARD'], mass:28, power:-10, comms:16, sci:30, stab:6, therm:5, cost:0, color:'#a2b5d1', accent:'#2ee6ff', shape:'boom' },
+  { id:'sensor_star_tracker', name:'ردیاب ستاره‌ای ناوبری', cat:'SENSORS_COMMS', slots:['SIDE_PORT','SIDE_STARBOARD'], mass:24, power:-8, comms:24, sci:16, stab:28, therm:8, cost:140, color:'#536a91', accent:'#8b7bff', shape:'box' },
+  { id:'sensor_surface_radar', name:'رادار نقشه‌برداری سطح', cat:'SENSORS_COMMS', slots:['BOTTOM_VENTRAL'], mass:62, power:-24, comms:36, sci:48, stab:10, therm:14, cost:220, color:'#425982', accent:'#ffb703', shape:'dish' },
+  { id:'deco_nav_beacon', name:'چراغ ناوبری مداری', cat:'DECORATIVE', slots:['TOP_DORSAL','SIDE_PORT','SIDE_STARBOARD'], mass:10, power:-2, comms:14, sci:4, stab:8, therm:4, cost:0, color:'#d9e6f7', accent:'#2ee6ff', shape:'box' },
+  { id:'deco_gold_plaque', name:'پلاک طلایی پیام صلح', cat:'DECORATIVE', slots:['SIDE_PORT','SIDE_STARBOARD'], mass:8, power:0, comms:6, sci:10, stab:6, therm:12, cost:0, color:'#ffb703', accent:'#ffe082', shape:'box' },
+  { id:'deco_azure_fin', name:'بالک پایدارکننده لاجوردی', cat:'DECORATIVE', slots:['LEFT_WING','RIGHT_WING'], mass:26, power:12, comms:6, sci:6, stab:22, therm:28, cost:120, color:'#1d6ce0', accent:'#2ee6ff', shape:'wing' },
+  { id:'deco_glass_dome', name:'گنبد رصد شیشه‌ای', cat:'DECORATIVE', slots:['NOSE','TOP_DORSAL'], mass:32, power:-4, comms:8, sci:24, stab:10, therm:16, cost:150, color:'#7be8ff', accent:'#ebf8ff', shape:'cone' }
+];
+const PARTS_BY_ID = Object.fromEntries(PARTS.map(p => [p.id, p]));
+
+const CHAPTERS = [
+  { id:1, title:'فصل ۱: مدار پایین زمین', sub:'آزمایش سامانه‌های پایه و رصد جو زمین', p1:'#1f75fe', p2:'#14b88a', glow:'#4cc9f0' },
+  { id:2, title:'فصل ۲: سپر مغناطیسی زمین', sub:'مطالعه کمربندهای ون آلن و باد خورشیدی', p1:'#2855c7', p2:'#5d9cff', glow:'#2ee6ff' },
+  { id:3, title:'فصل ۳: مدار ماه و دهانه‌ها', sub:'نقشه‌برداری قطب جنوب ماه و جستجوی یخ', p1:'#9ea7b8', p2:'#6b7487', glow:'#c5d2e8' },
+  { id:4, title:'فصل ۴: نقطه لاگرانژی خورشیدی', sub:'رصد تاج خورشید و پایش طوفان‌های فضایی', p1:'#ff9f1c', p2:'#ff5e3a', glow:'#ffd166' },
+  { id:5, title:'فصل ۵: جو سرخ مریخ', sub:'بررسی دره‌های مریخی و ردپای آب باستانی', p1:'#d15836', p2:'#8c311b', glow:'#ff8c61' },
+  { id:6, title:'فصل ۶: کمربند سیارک‌ها', sub:'نمونه‌برداری غبار کیهانی از سرس و وستا', p1:'#7d7872', p2:'#4a4743', glow:'#b0a89e' },
+  { id:7, title:'فصل ۷: قمرهای یخی مشتری', sub:'جستجوی اقیانوس زیرسطحی در اروپا و گانیمد', p1:'#d9a066', p2:'#a6633c', glow:'#ffc98b' },
+  { id:8, title:'فصل ۸: حلقه‌های زحل و تیتان', sub:'تحلیل ذرات یخی حلقه‌ها و دریاچه‌های متان', p1:'#e3c47d', p2:'#b38e48', glow:'#ffe39c', rings:true },
+  { id:9, title:'فصل ۹: غول‌های یخی دوردست', sub:'پژوهش طوفان‌های آبی نپتون و مدار اورانوس', p1:'#3373e6', p2:'#1f459e', glow:'#6ba6ff', rings:true },
+  { id:10, title:'فصل ۱۰: مرز فضای میان‌ستاره‌ای', sub:'عبور از هلیوسفر و ثبت پیام علمی بشریت', p1:'#5d3fd3', p2:'#1e1a4a', glow:'#9d7bff' }
+];
+
+const MISSION_TITLES = [
+  ['اولین پرواز مداری','پایش ابرها و اقلیم','پایدارسازی جهت‌گیری','جمع‌آوری ذرات اتمسفر بالا','آزمون کامل سامانه فتح'],
+  ['رصد شفق‌های قطبی','سنجش کمربند ون آلن','ردیابی باد خورشیدی','شبکه بازتاب سیگنال','گذر از مرز مگنتوپاز'],
+  ['مدار انتقالی ماه','نقشه‌برداری دریای آرامش','جستجوی یخ در قطب جنوب','پخش سیگنال از نیمه پنهان','تحلیل ریگولیت ماه'],
+  ['استقرار در نقطه L1','سپر در برابر تابش تاج','طیف‌سنجی فوران خورشیدی','ثبت نوسانات مغناطیسی','ایستگاه هشدار منظومه'],
+  ['ورود به مدار مریخ','پایش طوفان گردوغبار','اسکن دره مارینریس','جستجوی یخچال‌های قطبی','رصد فوبوس و دیموس'],
+  ['ناوبری در کمربند سیارک‌ها','جمع‌آوری غبار وستا','نقشه‌برداری سرس','طیف‌سنجی سیارک فلزی','آزمایش میکروگرانش عمیق'],
+  ['رسیدن به سامانه مشتری','رصد لکه سرخ بزرگ','گذر از قمر یخی اروپا','میدان مغناطیسی گانیمد','پژوهش آتشفشان‌های آیو'],
+  ['عبور از شکاف کاسینی','رصد فواره‌های انسلادوس','نفوذ راداری در مه تیتان','شش‌ضلعی قطب شمال زحل','شیرجه نهایی مدار زحل'],
+  ['محور کج اورانوس','بررسی قمر میراندا','بادهای مافوق‌صوت نپتون','پایش قمر یخی تریتون','اطلس غول‌های یخی'],
+  ['گذر از کمربند کویپر','اندازه‌گیری باد هلیوسفر','عبور از هلیوپاز','رصد طیف میان‌ستاره‌ای','جاودانگی کاوشگر فَتح']
+];
+
+const MISSIONS = [];
+for (let c = 1; c <= 10; c++) {
+  for (let m = 1; m <= 5; m++) {
+    const id = (c - 1) * 5 + m;
+    const pIdx = id - 1;
+    MISSIONS.push({
+      id, chapterId: c,
+      title: MISSION_TITLES[c - 1][m - 1],
+      target: CHAPTERS[c - 1].title.replace(/^فصل \S+:\s*/, ''),
+      briefing: `تجهیزات علمی و انرژی فضاپیما را برای انجام موفق «${MISSION_TITLES[c - 1][m - 1]}» آماده کنید.`,
+      discovery: `داده‌های ارزشمند «${MISSION_TITLES[c - 1][m - 1]}» درک ما از ساختار منظومه شمسی و فیزیک فضا را عمیق‌تر می‌کند.`,
+      minPower: id <= 2 ? 15 : id <= 5 ? 20 + (id - 2) * 5 : Math.min(95, Math.floor(30 + pIdx * 1.4)),
+      minComms: id === 1 ? 30 : id <= 5 ? 40 + (id - 1) * 6 : Math.min(112, Math.floor(48 + pIdx * 1.35)),
+      minSci: id === 1 ? 25 : id <= 5 ? 35 + (id - 1) * 10 : Math.min(165, Math.floor(55 + pIdx * 2.2)),
+      minStab: id <= 2 ? 40 : id <= 5 ? 55 + (id - 2) * 8 : Math.min(128, Math.floor(65 + pIdx * 1.35)),
+      minTherm: id <= 3 ? 15 : id <= 5 ? 25 + (id - 3) * 12 : c === 4 ? 75 + (m - 1) * 5 : Math.min(95, Math.floor(35 + pIdx * 1.25)),
+      maxMass: id <= 5 ? 560 + id * 20 : 640 + c * 28,
+      reward: 55 + c * 22 + m * 12
+    });
+  }
+}
+
+const STORAGE_KEY = 'fath_space_game_v1';
+function defaultState() {
+  const progress = {};
+  MISSIONS.forEach(m => {
+    progress[m.id] = { unlocked: m.id <= 5, completed: false, stars: 0, best: 0 };
+  });
+  return {
+    started: false,
+    credits: 160,
+    lastMissionId: 1,
+    unlockedParts: PARTS.filter(p => p.cost === 0).map(p => p.id),
+    design: {
+      name: 'کاوشگر فتح-۱',
+      slots: {
+        CORE: 'core_alu_bus',
+        LEFT_WING: 'power_solar_std',
+        RIGHT_WING: 'power_solar_std',
+        TOP_DORSAL: 'comms_high_gain_dish',
+        NOSE: 'sci_spectrometer',
+        TAIL: 'power_ion_thruster',
+        SIDE_PORT: 'deco_gold_plaque'
+      }
+    },
+    progress,
+    settings: { quality: 'MEDIUM', sound: true, volume: 0.75 }
+  };
+}
+
+let state = loadState();
+let selectedChapter = 1;
+let selectedMissionId = state.lastMissionId || 1;
+let selectedSlot = 'CORE';
+let selectedCategory = 'ALL';
+let filterCompatible = true;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    return Object.assign(defaultState(), JSON.parse(raw));
+  } catch { return defaultState(); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+let audioCtx = null;
+function playTone(freq, dur = 0.08, type = 'sine') {
+  if (!state.settings.sound || state.settings.volume <= 0.01) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(state.settings.volume * 0.22, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 2300);
+}
+
+function computeStats(slots) {
+  let mass=0, power=0, comms=0, sci=0, stab=0, therm=0;
+  Object.values(slots).forEach(pid => {
+    const p = PARTS_BY_ID[pid]; if (!p) return;
+    mass += p.mass; power += p.power; comms += p.comms; sci += p.sci; stab += p.stab; therm += p.therm;
+  });
+  if (slots.LEFT_WING && slots.LEFT_WING === slots.RIGHT_WING) stab += 12;
+  return { mass, power, comms, sci, stab, therm, hasCore: !!slots.CORE };
+}
+
+function evaluateReadiness(mission) {
+  const s = computeStats(state.design.slots);
+  const checks = [
+    { label:'بدنه اصلی', ok:s.hasCore, cur:s.hasCore?'نصب‌شده':'ندارد', tgt:'الزامی', advice:'بدنه اصلی نصب کنید.' },
+    { label:'توان الکتریکی', ok:s.power>=mission.minPower, cur:faNum(s.power), tgt:faNum(mission.minPower)+'+', advice:'پنل خورشیدی یا باتری اضافه کنید.' },
+    { label:'قدرت مخابراتی', ok:s.comms>=mission.minComms, cur:faNum(s.comms), tgt:faNum(mission.minComms)+'+', advice:'آنتن بشقابی یا رادار نصب کنید.' },
+    { label:'ظرفیت علمی', ok:s.sci>=mission.minSci, cur:faNum(s.sci), tgt:faNum(mission.minSci)+'+', advice:'طیف‌سنج یا تلسکوپ اضافه کنید.' },
+    { label:'پایداری مداری', ok:s.stab>=mission.minStab, cur:faNum(s.stab), tgt:faNum(mission.minStab)+'+', advice:'ژیروسکوپ یا رانشگر یونی نصب کنید.' },
+    { label:'محافظت حرارتی', ok:s.therm>=mission.minTherm, cur:faNum(s.therm), tgt:faNum(mission.minTherm)+'+', advice:'سپر حرارتی سرامیکی نصب کنید.' },
+    { label:'محدودیت جرم', ok:s.mass>0 && s.mass<=mission.maxMass, cur:faNum(s.mass), tgt:'≤'+faNum(mission.maxMass), advice:'جرم فضاپیما زیاد است.' }
+  ];
+  const met = checks.filter(c => c.ok).length;
+  const engScore = Math.min(100, Math.round((met / checks.length) * 84 + Math.max(0, s.sci - mission.minSci) * 0.25 + Math.max(0, s.power - mission.minPower) * 0.2));
+  return { ready: checks.every(c => c.ok), checks, engScore, stats: s };
+}
+
+function showScreen(name) {
+  playTone(620, 0.05);
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'menu') renderMenu();
+  if (name === 'campaign') renderCampaign();
+  if (name === 'workshop') { renderWorkshop(); startWorkshopLoop(); }
+  if (name === 'settings') renderSettings();
+}
+
+function continueGame() {
+  state.started = true; saveState();
+  selectedMissionId = state.lastMissionId || 1;
+  selectedChapter = MISSIONS[selectedMissionId - 1].chapterId;
+  showScreen('campaign');
+}
+
+function startNewGameConfirm() {
+  if (state.started && !confirm('با شروع بازی جدید، پیشرفت فعلی بازنشانی می‌شود. ادامه می‌دهید؟')) return;
+  state = defaultState(); state.started = true; saveState();
+  selectedChapter = 1; selectedMissionId = 1;
+  playTone(440, 0.14, 'triangle');
+  showToast('ماموریت جدید آزمایشگاه فتح آغاز شد');
+  showScreen('campaign');
+}
+
+function renderMenu() {
+  const totalStars = Object.values(state.progress).reduce((a, b) => a + b.stars, 0);
+  const completed = Object.values(state.progress).filter(p => p.completed).length;
+  document.getElementById('menu-credits').textContent = faNum(state.credits);
+  document.getElementById('menu-stars').textContent = `${faNum(totalStars)} / ۱۵۰`;
+  document.getElementById('menu-completed').textContent = `${faNum(completed)} / ۵۰`;
+  const btnCont = document.getElementById('btn-continue');
+  const canCont = state.started || completed > 0;
+  btnCont.disabled = !canCont;
+  btnCont.textContent = canCont ? `▶ ادامه بازی (ماموریت ${faNum(state.lastMissionId)})` : '▶ ادامه بازی';
+}
+
+function renderCampaign() {
+  const totalStars = Object.values(state.progress).reduce((a, b) => a + b.stars, 0);
+  const completed = Object.values(state.progress).filter(p => p.completed).length;
+  document.getElementById('campaign-stars').textContent = faNum(totalStars);
+  document.getElementById('campaign-summary').textContent = `۱۰ فصل • ${faNum(completed)} از ۵۰ تکمیل‌شده`;
+
+  const tabs = document.getElementById('chapter-tabs');
+  tabs.innerHTML = CHAPTERS.map(ch => {
+    const chMissions = MISSIONS.filter(m => m.chapterId === ch.id);
+    const unlocked = chMissions.some(m => state.progress[m.id].unlocked);
+    const stars = chMissions.reduce((a, m) => a + state.progress[m.id].stars, 0);
+    return `<button class="chip ${ch.id===selectedChapter?'selected':''} ${unlocked?'':'locked'}" onclick="selectedChapter=${ch.id};renderCampaign()">
+      فصل ${faNum(ch.id)} ${unlocked ? (stars ? '★'+faNum(stars) : '') : '🔒'}
+    </button>`;
+  }).join('');
+
+  const ch = CHAPTERS[selectedChapter - 1];
+  document.getElementById('chapter-banner').innerHTML = `
+    <div class="row-between">
+      <div>
+        <h3 style="font-size:17px;color:${ch.glow}">${ch.title}</h3>
+        <p class="muted">${ch.sub}</p>
+      </div>
+      <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,${ch.p1},${ch.p2});box-shadow:0 0 18px ${ch.glow}66;"></div>
+    </div>`;
+
+  const list = document.getElementById('mission-list');
+  list.innerHTML = MISSIONS.filter(m => m.chapterId === selectedChapter).map(m => {
+    const prog = state.progress[m.id];
+    const evalRes = evaluateReadiness(m);
+    const starsStr = '★'.repeat(prog.stars) + '☆'.repeat(3 - prog.stars);
+    return `<div class="mission-card ${prog.completed?'done':''} ${prog.unlocked?'':'locked'}">
+      <div class="row-between">
+        <div>
+          <div style="font-weight:700;font-size:15px;">ماموریت ${faNum(m.id)}: ${m.title}</div>
+          <div style="font-size:12px;color:var(--cyan);">${m.target} • پاداش +${faNum(m.reward)} پژوهش</div>
+        </div>
+        <div class="stars">${prog.unlocked ? starsStr : '🔒'}</div>
+      </div>
+      <p class="muted">${m.briefing}</p>
+      <div style="font-size:11px;color:var(--muted);">توان ${faNum(m.minPower)}+ • علمی ${faNum(m.minSci)}+ • مخابرات ${faNum(m.minComms)}+ • پایداری ${faNum(m.minStab)}+</div>
+      ${prog.unlocked ? `<div class="grid-2">
+        <button class="btn-secondary btn-sm" onclick="openWorkshopFor(${m.id})">🔧 طراحی در کارگاه</button>
+        <button class="${evalRes.ready?'btn-emerald':'btn-gold'} btn-sm" onclick="selectedMissionId=${m.id};startSimulation()">🚀 ${evalRes.ready?'پرتاب ماموریت':'آزمایش پرواز'}</button>
+      </div>` : `<div style="font-size:11px;color:var(--coral);">برای بازگشایی، ماموریت ${faNum(m.id-1)} را تکمیل کنید.</div>`}
+    </div>`;
+  }).join('');
+}
+
+function openWorkshopFor(missionId) {
+  selectedMissionId = missionId;
+  showScreen('workshop');
+}
+
+function renderWorkshop() {
+  const m = MISSIONS[selectedMissionId - 1];
+  const r = evaluateReadiness(m);
+  document.getElementById('workshop-craft-name').textContent = state.design.name;
+  document.getElementById('workshop-mission-subtitle').textContent = `ماموریت ${faNum(m.id)}: ${m.title}`;
+  document.getElementById('workshop-credits').textContent = faNum(state.credits);
+
+  const statDefs = [
+    ['توان', r.stats.power, m.minPower, false],
+    ['علمی', r.stats.sci, m.minSci, false],
+    ['مخابرات', r.stats.comms, m.minComms, false],
+    ['پایداری', r.stats.stab, m.minStab, false],
+    ['حرارت', r.stats.therm, m.minTherm, false],
+    ['جرم', r.stats.mass, m.maxMass, true]
+  ];
+  document.getElementById('workshop-stats').innerHTML = statDefs.map(([lbl, cur, tgt, isMax]) => {
+    const ok = isMax ? (cur > 0 && cur <= tgt) : cur >= tgt;
+    return `<div class="stat-pill ${ok?'ok':'warn'}"><span class="lbl">${lbl}</span><span class="val" style="color:${ok?'var(--emerald)':'var(--coral)'}">${faNum(cur)}</span></div>`;
+  }).join('');
+
+  const curPartId = state.design.slots[selectedSlot];
+  const curPart = curPartId ? PARTS_BY_ID[curPartId] : null;
+  const slotObj = SLOTS.find(s => s.id === selectedSlot);
+  document.getElementById('slot-banner').innerHTML = `${slotObj.name}: <b>${curPart ? curPart.name : 'خالی'}</b> ${curPart && selectedSlot!=='CORE' ? `<button class="btn-danger btn-sm" style="margin-right:6px;min-height:24px;padding:2px 7px;" onclick="removeSlotPart('${selectedSlot}')">حذف</button>` : ''}`;
+
+  document.getElementById('slot-chips').innerHTML = SLOTS.map(s => {
+    const has = !!state.design.slots[s.id];
+    return `<button class="chip ${s.id===selectedSlot?'selected':''}" onclick="selectedSlot='${s.id}';filterCompatible=true;renderWorkshop()">
+      <span style="color:${has?'var(--emerald)':'var(--gold)'}">●</span> ${s.short}
+    </button>`;
+  }).join('');
+
+  document.getElementById('category-chips').innerHTML =
+    `<button class="chip ${filterCompatible?'selected':''}" onclick="filterCompatible=!filterCompatible;renderWorkshop()">${filterCompatible?'سازگار با '+slotObj.short:'همه ۲۰ قطعه'}</button>` +
+    CATEGORIES.map(c => `<button class="chip ${selectedCategory===c.id?'selected':''}" onclick="selectedCategory='${c.id}';renderWorkshop()">${c.name}</button>`).join('');
+
+  const filtered = PARTS.filter(p => (!filterCompatible || p.slots.includes(selectedSlot)) && (selectedCategory === 'ALL' || p.cat === selectedCategory));
+  document.getElementById('parts-list').innerHTML = filtered.length ? filtered.map(p => {
+    const unlocked = state.unlockedParts.includes(p.id);
+    const installed = state.design.slots[selectedSlot] === p.id;
+    const compat = p.slots.includes(selectedSlot);
+    const actionTxt = !unlocked ? `🔓 ${faNum(p.cost)} پژوهش` : installed ? 'نصب‌شده' : compat ? 'نصب' : 'نصب خودکار';
+    const actionCls = !unlocked ? 'btn-gold' : installed ? 'btn-emerald' : 'btn-primary';
+    return `<div class="part-card ${installed?'installed':''}">
+      <div>
+        <div style="font-weight:700;font-size:14px;">${p.name}</div>
+        <div class="muted" style="font-size:11px;">جرم ${faNum(p.mass)} • توان ${p.power>=0?'+':''}${faNum(p.power)} • علمی +${faNum(p.sci)} • مخابرات +${faNum(p.comms)} • پایداری +${faNum(p.stab)}</div>
+      </div>
+      <button class="${actionCls} btn-sm" onclick="onPartAction('${p.id}')">${actionTxt}</button>
+    </div>`;
+  }).join('') : `<div class="panel muted">قطعه‌ای با این فیلتر یافت نشد. فیلتر را روی «همه دسته‌ها» قرار دهید.</div>`;
+
+  const rTitle = document.getElementById('readiness-title');
+  const rAdv = document.getElementById('readiness-advice');
+  const btnLaunch = document.getElementById('btn-launch-sim');
+  rTitle.textContent = `امتیاز مهندسی: ${faNum(r.engScore)}٪`;
+  rTitle.style.color = r.ready ? 'var(--emerald)' : 'var(--gold)';
+  rAdv.textContent = r.ready ? `فضاپیما آماده ماموریت ${faNum(m.id)} است` : (r.checks.find(c => !c.ok)?.advice || '');
+  btnLaunch.className = r.ready ? 'btn-emerald' : 'btn-gold';
+}
+
+function onPartAction(partId) {
+  const p = PARTS_BY_ID[partId];
+  if (!state.unlockedParts.includes(partId)) {
+    if (state.credits < p.cost) { playTone(260, 0.12); showToast('امتیاز پژوهش کافی نیست'); return; }
+    state.credits -= p.cost;
+    state.unlockedParts.push(partId);
+    saveState(); playTone(920, 0.12); showToast(`قطعه «${p.name}» آزاد شد!`);
+    renderWorkshop(); return;
+  }
+  const targetSlot = p.slots.includes(selectedSlot) ? selectedSlot : p.slots[0];
+  selectedSlot = targetSlot;
+  state.design.slots[targetSlot] = partId;
+  state.started = true; saveState();
+  playTone(720, 0.08);
+  renderWorkshop();
+}
+
+function removeSlotPart(slot) {
+  if (slot === 'CORE') return;
+  delete state.design.slots[slot];
+  saveState(); playTone(340, 0.08);
+  renderWorkshop();
+}
+
+function applyAutoFit() {
+  const m = MISSIONS[selectedMissionId - 1];
+  const has = id => state.unlockedParts.includes(id);
+  const wing = has('power_solar_adv') && m.minPower >= 55 ? 'power_solar_adv' : 'power_solar_std';
+  state.design.slots = {
+    CORE: has('core_bio_lab') && m.minSci >= 90 ? 'core_bio_lab' : (has('core_ti_chassis') && m.minTherm >= 45 ? 'core_ti_chassis' : 'core_alu_bus'),
+    LEFT_WING: wing, RIGHT_WING: wing,
+    TOP_DORSAL: 'comms_high_gain_dish',
+    NOSE: m.minTherm >= 50 ? 'struct_thermal_shield' : (has('sci_uv_telescope') && m.minSci >= 80 ? 'sci_uv_telescope' : 'sci_spectrometer'),
+    TAIL: m.minStab >= 75 ? 'struct_gyro_wheel' : 'power_ion_thruster',
+    BOTTOM_VENTRAL: has('sensor_surface_radar') && m.minSci >= 70 ? 'sensor_surface_radar' : 'sci_dust_collector',
+    SIDE_PORT: has('sensor_star_tracker') && m.minStab >= 80 ? 'sensor_star_tracker' : 'sensor_magnetometer',
+    SIDE_STARBOARD: 'power_lithium_pack'
+  };
+  saveState(); playTone(780, 0.1);
+  showToast('چیدمان هوشمند اعمال شد');
+  renderWorkshop();
+}
+
+function openChecklist() {
+  const m = MISSIONS[selectedMissionId - 1];
+  const r = evaluateReadiness(m);
+  openModal(`
+    <h3 style="margin-bottom:8px;">نیازمندی‌های ماموریت ${faNum(m.id)}</h3>
+    <p class="muted" style="margin-bottom:10px;">${m.briefing}</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+      ${r.checks.map(c => `<div class="row-between" style="background:var(--panel);padding:8px 10px;border-radius:10px;">
+        <div><div style="font-size:13px;font-weight:700;">${c.label}</div><div style="font-size:11px;color:${c.ok?'var(--emerald)':'var(--gold)'};">فعلی: ${c.cur} | هدف: ${c.tgt}</div></div>
+        <span>${c.ok?'✅':'⚠️'}</span>
+      </div>`).join('')}
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal()">بستن</button>
+  `);
+}
+
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+// === 3D SPACECRAFT SOFTWARE RENDERER ===
+let camYaw = 28, camPitch = 20, camZoom = 1.08, autoRotate = false, workshopRaf = null;
+function adjustZoom(d) { camZoom = Math.max(0.65, Math.min(2.0, camZoom + d)); }
+function toggleAutoRotate() { autoRotate = !autoRotate; document.getElementById('btn-autorotate').style.borderColor = autoRotate ? 'var(--cyan)' : 'var(--border)'; }
+function resetCamera() { autoRotate = false; camYaw = 28; camPitch = 20; camZoom = 1.08; }
+
+function rot3D(p, yawDeg, pitchDeg) {
+  const y = yawDeg * Math.PI / 180, pt = pitchDeg * Math.PI / 180;
+  const x1 = p[0]*Math.cos(y) + p[2]*Math.sin(y);
+  const z1 = -p[0]*Math.sin(y) + p[2]*Math.cos(y);
+  const y2 = p[1]*Math.cos(pt) - z1*Math.sin(pt);
+  const z2 = p[1]*Math.sin(pt) + z1*Math.cos(pt);
+  return [x1, y2, z2];
+}
+function proj3D(p, yaw, pitch, cx, cy, sc) {
+  const r = rot3D(p, yaw, pitch);
+  const persp = 7.5 / Math.max(1.8, 7.5 - r[2]);
+  return { x: cx + r[0]*sc*persp, y: cy + r[1]*sc*persp, z: r[2] };
+}
+function addBoxFaces(faces, cx, cy, cz, w, h, d, color, stroke) {
+  const hw=w/2, hh=h/2, hd=d/2;
+  const v = [
+    [cx-hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz-hd],[cx+hw,cy+hh,cz-hd],[cx-hw,cy+hh,cz-hd],
+    [cx-hw,cy-hh,cz+hd],[cx+hw,cy-hh,cz+hd],[cx+hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz+hd]
+  ];
+  [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]].forEach(q => {
+    faces.push({ pts: q.map(i => v[i]), color, stroke });
+  });
+}
+function drawSpacecraft3D(ctx, cx, cy, sc, yaw, pitch, plume) {
+  const faces = [];
+  Object.entries(state.design.slots).forEach(([slotId, partId]) => {
+    const p = PARTS_BY_ID[partId], s = SLOTS.find(x => x.id === slotId);
+    if (!p || !s) return;
+    const sign = (slotId==='LEFT_WING'||slotId==='SIDE_PORT') ? -1 : 1;
+    if (p.shape === 'bus') {
+      addBoxFaces(faces, s.x, s.y, s.z, 1.35, 1.65, 1.25, p.color, '#0a1428');
+      addBoxFaces(faces, s.x, s.y, s.z, 1.42, 0.3, 1.32, p.accent, '#0a1428');
+    } else if (p.shape === 'wing' || p.shape === 'wing_adv') {
+      const len = p.shape === 'wing_adv' ? 2.1 : 1.7;
+      addBoxFaces(faces, sign*0.9, s.y, s.z, 0.45, 0.14, 0.14, '#c5d2e8', '#0a1428');
+      addBoxFaces(faces, sign*(1.1+len/2), s.y, s.z, len, p.shape==='wing_adv'?1.0:0.82, 0.08, p.color, p.accent);
+    } else if (p.shape === 'dish') {
+      addBoxFaces(faces, s.x, s.y, s.z, 1.1, 0.9, 0.14, p.color, p.accent);
+      addBoxFaces(faces, s.x, s.y, s.z+0.22, 0.2, 0.2, 0.25, p.accent, '#2ee6ff');
+    } else if (p.shape === 'thruster') {
+      addBoxFaces(faces, s.x, s.y, s.z, 0.72, 0.62, 0.72, p.color, '#0a1428');
+      addBoxFaces(faces, s.x, s.y+(plume?0.72:0.45), s.z, 0.36, plume?0.95:0.4, 0.36, '#2ee6ff', '#ffffff');
+    } else if (p.shape === 'boom') {
+      addBoxFaces(faces, s.x+sign*0.45, s.y, s.z, 0.95, 0.1, 0.1, p.color, '#0a1428');
+      addBoxFaces(faces, s.x+sign*0.92, s.y, s.z, 0.24, 0.24, 0.24, p.accent, '#2ee6ff');
+    } else if (p.shape === 'cone') {
+      addBoxFaces(faces, s.x, s.y, s.z, 0.95, 0.55, 0.95, p.color, p.accent);
+      addBoxFaces(faces, s.x, s.y-0.35, s.z, 0.48, 0.35, 0.48, p.accent, '#0a1428');
+    } else {
+      addBoxFaces(faces, s.x, s.y, s.z, 0.55, 0.55, 0.48, p.color, p.accent);
+    }
+  });
+
+  const projected = faces.map(f => {
+    const pts = f.pts.map(pt => proj3D(pt, yaw, pitch, cx, cy, sc));
+    const avgZ = pts.reduce((a, b) => a + b.z, 0) / pts.length;
+    return { pts, avgZ, color: f.color, stroke: f.stroke };
+  }).sort((a, b) => a.avgZ - b.avgZ);
+
+  projected.forEach(f => {
+    ctx.beginPath();
+    f.pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+    ctx.closePath();
+    ctx.fillStyle = f.color;
+    ctx.fill();
+    ctx.strokeStyle = f.stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  });
+}
+
+(function initWorkshopCanvasTouch() {
+  const canvas = document.getElementById('workshop-canvas');
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; autoRotate = false; });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    camYaw = (camYaw + (e.clientX - lx) * 0.5) % 360;
+    camPitch = Math.max(-70, Math.min(70, camPitch - (e.clientY - ly) * 0.4));
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener('pointerup', () => dragging = false);
+})();
+
+function startWorkshopLoop() {
+  if (workshopRaf) cancelAnimationFrame(workshopRaf);
+  const canvas = document.getElementById('workshop-canvas');
+  const ctx = canvas.getContext('2d');
+  function frame() {
+    if (!document.getElementById('screen-workshop').classList.contains('active')) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== w*dpr || canvas.height !== h*dpr) { canvas.width = w*dpr; canvas.height = h*dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (autoRotate) camYaw = (camYaw + 0.65) % 360;
+    const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.165 * camZoom;
+
+    // Holodeck rings
+    [1.4, 2.4].forEach(r => {
+      ctx.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        const p = proj3D([Math.cos(a)*r, Math.sin(a)*r, -1.6], camYaw, camPitch, cx, cy, sc);
+        i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+      }
+      ctx.strokeStyle = 'rgba(46,230,255,0.22)'; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    drawSpacecraft3D(ctx, cx, cy, sc, camYaw, camPitch, false);
+
+    // Slot markers
+    SLOTS.forEach(s => {
+      const p = proj3D([s.x, s.y, s.z], camYaw, camPitch, cx, cy, sc);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, s.id === selectedSlot ? 11 : 6, 0, Math.PI * 2);
+      ctx.strokeStyle = s.id === selectedSlot ? '#2ee6ff' : (state.design.slots[s.id] ? 'rgba(18,227,164,0.6)' : 'rgba(255,183,3,0.7)');
+      ctx.lineWidth = s.id === selectedSlot ? 2.5 : 1.3;
+      ctx.stroke();
+    });
+
+    workshopRaf = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// === MISSION SIMULATION ===
+let simTimer = null, simProgress = 0, simOps = 46, simNodes = [], simScanAlpha = 0, simAlignAlpha = 0;
+
+function startSimulation() {
+  closeModal();
+  showScreen('sim');
+  const m = MISSIONS[selectedMissionId - 1];
+  document.getElementById('sim-title').textContent = `ماموریت ${faNum(m.id)}: ${m.title}`;
+  document.getElementById('sim-target').textContent = m.target;
+  simProgress = 0; simOps = 46; simScanAlpha = 0; simAlignAlpha = 0;
+  simNodes = Array.from({length:5}, (_, i) => ({
+    id: i, x: 0.16 + Math.random()*0.68, y: 0.18 + Math.random()*0.44, collected: false
+  }));
+  playTone(260, 0.22, 'sawtooth');
+  runSimLoop();
+}
+
+function stopSimulationToWorkshop() {
+  if (simTimer) cancelAnimationFrame(simTimer);
+  showScreen('workshop');
+}
+
+function triggerSpectralScan() {
+  simScanAlpha = 1; simOps = Math.min(100, simOps + 8);
+  playTone(760, 0.12, 'triangle');
+  const btn = document.getElementById('btn-scan');
+  btn.disabled = true; setTimeout(() => btn.disabled = false, 2200);
+}
+
+function triggerAlignDish() {
+  simAlignAlpha = 1; simOps = Math.min(100, simOps + 7);
+  playTone(960, 0.1);
+  const btn = document.getElementById('btn-align');
+  btn.disabled = true; setTimeout(() => btn.disabled = false, 2400);
+}
+
+(function initSimCanvasClick() {
+  const canvas = document.getElementById('sim-canvas');
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const tx = e.clientX - rect.left, ty = e.clientY - rect.top;
+    for (const n of simNodes) {
+      if (n.collected) continue;
+      const dx = tx - n.x * rect.width, dy = ty - n.y * rect.height;
+      if (Math.hypot(dx, dy) < 44) {
+        n.collected = true; simOps = Math.min(100, simOps + 9);
+        playTone(1040, 0.09); break;
+      }
+    }
+  });
+})();
+
+function runSimLoop() {
+  if (simTimer) cancelAnimationFrame(simTimer);
+  const canvas = document.getElementById('sim-canvas');
+  const ctx = canvas.getContext('2d');
+  const m = MISSIONS[selectedMissionId - 1];
+  const ch = CHAPTERS[m.chapterId - 1];
+  const start = performance.now();
+  const duration = 10000;
+
+  function step(now) {
+    if (!document.getElementById('screen-sim').classList.contains('active')) return;
+    simProgress = Math.min(1, (now - start) / duration);
+    if (simScanAlpha > 0) simScanAlpha = Math.max(0, simScanAlpha - 0.03);
+    if (simAlignAlpha > 0) simAlignAlpha = Math.max(0, simAlignAlpha - 0.03);
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== w*dpr || canvas.height !== h*dpr) { canvas.width = w*dpr; canvas.height = h*dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Planet
+    const px = w/2, py = h*0.92, pr = Math.min(w, h)*0.44;
+    const grad = ctx.createLinearGradient(px-pr, py-pr, px+pr, py+pr);
+    grad.addColorStop(0, ch.p1); grad.addColorStop(1, ch.p2);
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI*2); ctx.fillStyle = grad; ctx.fill();
+
+    // Orbit path
+    const rx = w*0.42, ry = h*0.44, oy = h*0.68;
+    ctx.beginPath();
+    for (let i=0;i<=36;i++) {
+      const a = Math.PI + (i/36)*Math.PI;
+      const x = w/2 + Math.cos(a)*rx, y = oy + Math.sin(a)*ry;
+      i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    }
+    ctx.strokeStyle = 'rgba(46,230,255,0.32)'; ctx.lineWidth = 2; ctx.stroke();
+
+    const angle = Math.PI + (0.08 + simProgress*0.84)*Math.PI;
+    const sx = w/2 + Math.cos(angle)*rx, sy = oy + Math.sin(angle)*ry;
+
+    if (simScanAlpha > 0.01) {
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px-pr*0.35, py-pr*0.7); ctx.lineTo(px+pr*0.35, py-pr*0.7); ctx.closePath();
+      ctx.fillStyle = `rgba(46,230,255,${0.3*simScanAlpha})`; ctx.fill();
+    }
+    if (simAlignAlpha > 0.01) {
+      ctx.beginPath(); ctx.arc(sx, sy, (1.1-simAlignAlpha)*110+28, 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(18,227,164,${simAlignAlpha})`; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    if (simProgress >= 0.12) {
+      simNodes.forEach(n => {
+        if (n.collected) return;
+        const nx = n.x*w, ny = n.y*h;
+        ctx.beginPath(); ctx.arc(nx, ny, 14, 0, Math.PI*2); ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI*2); ctx.fillStyle = '#ecf3ff'; ctx.fill();
+      });
+    }
+
+    drawSpacecraft3D(ctx, sx, sy, Math.min(w,h)*0.09, simProgress*320, 18, true);
+
+    document.getElementById('sim-progress-fill').style.width = (simProgress*100) + '%';
+    document.getElementById('sim-percent').textContent = faNum(Math.round(simProgress*100)) + '٪';
+    document.getElementById('sim-ops').textContent = faNum(simOps);
+    document.getElementById('sim-nodes-count').textContent = faNum(simNodes.filter(n => n.collected).length);
+    document.getElementById('sim-phase').textContent =
+      simProgress < 0.25 ? 'مرحله ۱: استقرار در مدار هدف' :
+      simProgress < 0.50 ? 'مرحله ۲: کالیبراسیون پنل‌ها و حسگرها' :
+      simProgress < 0.80 ? 'مرحله ۳: نقاط طلایی علم را لمس کنید!' : 'مرحله ۴: ارسال داده‌ها به زمین';
+
+    if (simProgress < 1) {
+      simTimer = requestAnimationFrame(step);
+    } else {
+      finishSimulation();
+    }
+  }
+  simTimer = requestAnimationFrame(step);
+}
+
+function finishSimulation() {
+  const m = MISSIONS[selectedMissionId - 1];
+  const r = evaluateReadiness(m);
+  const total = Math.round(r.engScore * 0.65 + simOps * 0.35);
+  const ok = r.ready && total >= 55;
+  const stars = !ok ? 0 : total >= 88 ? 3 : total >= 72 ? 2 : 1;
+  let awarded = 0, unlockedNext = null;
+
+  if (ok) {
+    const prev = state.progress[m.id];
+    awarded = !prev.completed ? m.reward + stars * 15 : 20;
+    prev.completed = true;
+    prev.stars = Math.max(prev.stars, stars);
+    prev.best = Math.max(prev.best, total);
+    if (m.id < 50 && !state.progress[m.id + 1].unlocked) {
+      state.progress[m.id + 1].unlocked = true;
+      unlockedNext = m.id + 1;
+    }
+    state.credits += awarded;
+    state.lastMissionId = unlockedNext || m.id;
+    state.started = true;
+    saveState();
+    playTone(880, 0.22);
+  } else {
+    playTone(220, 0.24);
+  }
+
+  openModal(`
+    <div style="text-align:center;">
+      <div style="font-size:42px;">${ok ? '🏆' : '⚠️'}</div>
+      <h2 style="margin:6px 0;">${ok ? 'ماموریت با موفقیت انجام شد!' : 'نیاز به بهینه‌سازی فضاپیما'}</h2>
+      <div class="stars" style="font-size:28px;margin:8px 0;">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+      <div class="grid-3" style="margin:12px 0;">
+        <div class="stat-pill"><span class="lbl">امتیاز کل</span><span class="val" style="color:var(--cyan)">${faNum(total)}٪</span></div>
+        <div class="stat-pill"><span class="lbl">مهندسی</span><span class="val" style="color:var(--emerald)">${faNum(r.engScore)}٪</span></div>
+        <div class="stat-pill"><span class="lbl">پاداش پژوهش</span><span class="val" style="color:var(--gold)">+${faNum(awarded)}</span></div>
+      </div>
+      ${unlockedNext ? `<div class="panel" style="border-color:var(--emerald);color:var(--emerald);font-weight:700;margin-bottom:10px;">ماموریت جدید باز شد: ماموریت ${faNum(unlockedNext)}!</div>` : ''}
+      <div class="panel" style="text-align:right;margin-bottom:14px;">
+        <div style="color:var(--cyan);font-weight:700;font-size:13px;margin-bottom:4px;">🔬 ${ok ? 'یافته علمی ماموریت' : 'توصیه مهندسی'}</div>
+        <p class="muted">${ok ? m.discovery : (r.checks.find(c => !c.ok)?.advice || 'قطعات فضاپیما را در کارگاه ارتقا دهید.')}</p>
+      </div>
+      ${ok && m.id < 50 ? `<button class="btn-emerald" style="width:100%;margin-bottom:8px;" onclick="closeModal();selectedMissionId=${m.id+1};selectedChapter=MISSIONS[${m.id}].chapterId;showScreen('workshop')">🚀 ماموریت بعدی (${faNum(m.id+1)})</button>` : ''}
+      <div class="grid-2">
+        <button class="btn-secondary" onclick="closeModal();showScreen('workshop')">🔧 کارگاه</button>
+        <button class="btn-primary" onclick="startSimulation()">↺ تکرار پرواز</button>
+      </div>
+    </div>
+  `);
+}
+
+function renderSettings() {
+  ['LOW','MEDIUM','HIGH'].forEach(q => {
+    const el = document.getElementById('gfx-' + q);
+    el.className = state.settings.quality === q ? 'btn-primary' : 'btn-secondary';
+  });
+  const btnS = document.getElementById('btn-sound-toggle');
+  btnS.textContent = state.settings.sound ? 'فعال' : 'بی‌صدا';
+  btnS.className = state.settings.sound ? 'btn-primary btn-sm' : 'btn-secondary btn-sm';
+  document.getElementById('vol-slider').value = Math.round(state.settings.volume * 100);
+  document.getElementById('vol-label').textContent = faNum(Math.round(state.settings.volume * 100)) + '٪';
+}
+function setQuality(q) { state.settings.quality = q; saveState(); renderSettings(); playTone(660, 0.06); }
+function toggleSound() { state.settings.sound = !state.settings.sound; saveState(); renderSettings(); if (state.settings.sound) playTone(740, 0.08); }
+function setVolume(v) { state.settings.volume = v / 100; saveState(); document.getElementById('vol-label').textContent = faNum(v) + '٪'; }
+
+renderMenu();
+</script>
+</body>
+</html>
